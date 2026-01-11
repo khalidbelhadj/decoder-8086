@@ -1,0 +1,5 @@
+*.dSYM
+build/*
+a.out
+compile_commands.json
+.cache*
