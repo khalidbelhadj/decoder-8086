@@ -2,9 +2,8 @@
 
 byte byte_array_read(ByteArray array, usize offset) {
     if (offset >= array.size) {
-        log_message(LOG_ERROR,
-                    "Index %zu out of bounds for array of size %zu\n", offset,
-                    array.size);
+        log_error("Index %zu out of bounds for array of size %zu\n", offset,
+                  array.size);
         exit(EXIT_FAILURE);
     }
 
@@ -15,7 +14,7 @@ ByteArray read_entire_file(Arena *arena, const char *file_path) {
     FILE *file = fopen(file_path, "r");
 
     if (file == NULL) {
-        log_message(LOG_ERROR, "Couldn't open file: %s", strerror(errno));
+        log_error("Couldn't open file: %s", strerror(errno));
         return (ByteArray){.data = NULL, .size = 0};
     }
 
@@ -25,7 +24,7 @@ ByteArray read_entire_file(Arena *arena, const char *file_path) {
 
     byte *buffer = (byte *)arena_alloc(arena, sizeof(byte) * (length + 1));
     if (buffer == NULL) {
-        log_message(LOG_ERROR, "memory finished lol");
+        log_error("memory finished lol");
         return (ByteArray){.data = NULL, .size = 0};
     }
 

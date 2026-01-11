@@ -134,14 +134,14 @@ static Instruction decode_instruction_from_format(const ByteArray bytes,
     bool disp_is_w =
         bits[BITS_DISP_ALWAYS_W] || mod == 0b10 || has_direct_address;
 
-    log_message(LOG_DEBUG, "mod = %u", mod);
-    log_message(LOG_DEBUG, "w = %u", w);
-    log_message(LOG_DEBUG, "rm = %u", rm);
-    log_message(LOG_DEBUG, "d = %u", d);
-    log_message(LOG_DEBUG, "has_data = %u", has_data);
-    log_message(LOG_DEBUG, "data_is_w = %u", data_is_w);
-    log_message(LOG_DEBUG, "has_disp = %u", has_disp);
-    log_message(LOG_DEBUG, "disp_is_w = %u", disp_is_w);
+    log_debug("mod = %u", mod);
+    log_debug("w = %u", w);
+    log_debug("rm = %u", rm);
+    log_debug("d = %u", d);
+    log_debug("has_data = %u", has_data);
+    log_debug("data_is_w = %u", data_is_w);
+    log_debug("has_disp = %u", has_disp);
+    log_debug("disp_is_w = %u", disp_is_w);
 
     if (has_disp) {
         bits[BITS_DISP] |= parse_value(bytes, offset, disp_is_w);
@@ -201,8 +201,8 @@ static Instruction decode_instruction_from_format(const ByteArray bytes,
 static Instruction decode_instruction(ByteArray bytes, usize offset) {
     for (usize i = 0; i < formats_len; ++i) {
         InstructionFormat format = formats[i];
-        log_message(LOG_DEBUG, "decoding instruction i=%u, op=%s, offset=%u", i,
-                    operation_names[format.op], offset);
+        log_debug("decoding instruction i=%u, op=%s, offset=%u", i,
+                  operation_names[format.op], offset);
         Instruction instruction =
             decode_instruction_from_format(bytes, offset, format);
         if (instruction.op != OPERATION_NONE) {
@@ -264,8 +264,7 @@ int main(int argc, char **argv) {
         Instruction instruction = decode_instruction(bytes, offset);
 
         if (instruction.op == OPERATION_NONE) {
-            log_message(LOG_ERROR, "Invalid instruction at offset %zu\n",
-                        offset);
+            log_error("Invalid instruction at offset %zu\n", offset);
             return 1;
         }
 

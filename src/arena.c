@@ -5,7 +5,7 @@ Arena arena_create(usize capacity) {
     usize aligned_capacity = align(capacity);
     a.data = (u8 *)malloc(aligned_capacity);
     if (!a.data) {
-        log_message(LOG_ERROR, "Failed to allocated memory");
+        log_error("Failed to allocated memory");
         exit(EXIT_FAILURE);
     }
     a.capacity = aligned_capacity;
@@ -16,7 +16,7 @@ void *arena_alloc(Arena *a, usize size) {
     if (size == 0) return NULL;
 
     if (a->size + size > a->capacity) {
-        log_message(LOG_ERROR, "Arena out of memory");
+        log_error("Arena out of memory");
         exit(EXIT_FAILURE);
     }
 

@@ -102,8 +102,7 @@ String string_concat(Arena *arena, String a, String b) {
 u8 string_at(String s, usize index) {
 #ifdef STRING_NO_BOUNDS_CHECK
     if (index >= s.length) {
-        log_message(LOG_ERROR, "Index out of bounds: %zu >= %llu\n", index,
-                    s.length);
+        log_error("Index out of bounds: %zu >= %llu\n", index, s.length);
         exit(EXIT_FAILURE);
     }
 #endif

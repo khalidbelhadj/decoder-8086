@@ -24,7 +24,13 @@ typedef enum : u8 {
 
 extern u8 disabled_levels;
 
-void log_message(LogLevel level, const char *format, ...);
 void log_disable_level(LogLevel level);
+void vlog_message(LogLevel level, const char *format, va_list args);
+void log_message(LogLevel level, const char *format, ...);
+void log_debug(const char *format, ...);
+void log_info(const char *format, ...);
+void log_warn(const char *format, ...);
+void log_error(const char *format, ...);
+void log_success(const char *format, ...);
 
 #endif  // LOG_H

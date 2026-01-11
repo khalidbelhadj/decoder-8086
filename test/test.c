@@ -9,7 +9,7 @@
 #define LOG_FILE "test.log"
 
 void test(const char *file_path) {
-    log_message(LOG_INFO, "Running test for %s", file_path);
+    log_info("Running test for %s", file_path);
 
     char command[1 << 8];
     usize size = sizeof(command) / sizeof(char);
@@ -18,7 +18,7 @@ void test(const char *file_path) {
     snprintf(command, size, "nasm %s.asm >> " LOG_FILE, file_path);
     result = system(command);
     if (result != 0) {
-        log_message(LOG_ERROR, "Nasm failed");
+        log_error("Nasm failed");
         goto done;
     }
 
@@ -27,7 +27,7 @@ void test(const char *file_path) {
              file_path);
     result = system(command);
     if (result != 0) {
-        log_message(LOG_ERROR, "Decoder failed");
+        log_error("Decoder failed");
         goto done;
     }
 
@@ -35,7 +35,7 @@ void test(const char *file_path) {
     snprintf(command, size, "nasm %s_result.asm", file_path);
     result = system(command);
     if (result != 0) {
-        log_message(LOG_ERROR, "Nasm failed on output");
+        log_error("Nasm failed on output");
         goto done;
     }
 
@@ -51,9 +51,9 @@ done:
     exit(EXIT_FAILURE);
 #endif
     if (result == 0) {
-        log_message(LOG_SUCCESS, "Passed %s");
+        log_success("Passed %s");
     } else {
-        log_message(LOG_ERROR, "Failed %s");
+        log_error("Failed %s");
     }
 
     printf("\n");
