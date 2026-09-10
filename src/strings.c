@@ -91,7 +91,7 @@ String string_copy(Arena *arena, String s) {
 }
 
 String string_concat(Arena *arena, String a, String b) {
-    u8 length = a.length + b.length;
+    u64 length = a.length + b.length;
     u8 *str = (u8 *)arena_alloc(arena, sizeof(u8) * length);
     memcpy(str, a.str, a.length);
     memcpy(&str[a.length], b.str, b.length);

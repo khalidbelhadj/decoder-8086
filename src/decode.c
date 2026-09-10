@@ -1,54 +1,25 @@
 #include "decode.h"
 
+static const String ea_sum_names[] = {
+    [EA_BX_SI] = string_lit("bx + si"), [EA_BX_DI] = string_lit("bx + di"),
+    [EA_BP_SI] = string_lit("bp + si"), [EA_BP_DI] = string_lit("bp + di"),
+    [EA_SI] = string_lit("si"),         [EA_DI] = string_lit("di"),
+    [EA_BP] = string_lit("bp"),         [EA_BX] = string_lit("bx"),
+    [EA_DIRECT_ADDRESS] = string_lit(""),
+};
+
 static String ea_to_string(Arena *arena, EffectiveAddress ea) {
-    String result = string_lit("");
+    String base = ea_sum_names[ea.sum];
+    i32 disp = ea.is_wide ? (i16)ea.disp : (i8)ea.disp;
 
-    switch (ea.sum) {
-        case EA_BX_SI:
-            result = string_concat(arena, result, string_lit("bx + si"));
-            break;
-        case EA_BX_DI:
-            result = string_concat(arena, result, string_lit("bx + di"));
-            break;
-        case EA_BP_SI:
-            result = string_concat(arena, result, string_lit("bp + si"));
-            break;
-        case EA_BP_DI:
-            result = string_concat(arena, result, string_lit("bp + di"));
-            break;
-        case EA_SI:
-            result = string_concat(arena, result, string_lit("si"));
-            break;
-        case EA_DI:
-            result = string_concat(arena, result, string_lit("di"));
-            break;
-        case EA_BP:
-            result = string_concat(arena, result, string_lit("bp"));
-            break;
-        case EA_BX:
-            result = string_concat(arena, result, string_lit("bx"));
-            break;
-        case EA_DIRECT_ADDRESS:
-            break;
+    if (disp == 0) {
+        return string_format(arena, "[%.*s]", string_fmt(base));
     }
-
-    if (ea.disp != 0) {
-        if (result.length != 0) {
-            String sign = string_from_ctr(
-                arena,
-                (ea.is_wide ? (i16)ea.disp : (i8)ea.disp) > 0 ? " + " : " - ");
-            result = string_concat(arena, result, sign);
-        }
-
-        String disp_string = ea.is_wide
-                                 ? string_format(arena, "%d", abs((i16)ea.disp))
-                                 : string_format(arena, "%d", abs((i8)ea.disp));
-        result = string_concat(arena, result, disp_string);
+    if (base.length == 0) {
+        return string_format(arena, "[%d]", abs(disp));
     }
-
-    result = string_concat(arena, string_lit("["), result);
-    result = string_concat(arena, result, string_lit("]"));
-    return result;
+    return string_format(arena, "[%.*s %c %d]", string_fmt(base),
+                         disp > 0 ? '+' : '-', abs(disp));
 }
 
 static u16 parse_value(ByteArray bytes, usize offset, bool is_wide, bool *ok) {
@@ -249,8 +220,7 @@ static String operand_to_string(Arena *arena, Operand operand) {
         case OPERAND_EMPTY:
             unreachable;
         case OPERAND_REGISTER:
-            return string_from_ctr(arena,
-                                   (char *)register_names[operand.as.reg].str);
+            return register_names[operand.as.reg];
         case OPERAND_EFFECTIVE_ADDRESS:
             return ea_to_string(arena, operand.as.ea);
         case OPERAND_IMMEDIATE:
@@ -259,35 +229,29 @@ static String operand_to_string(Arena *arena, Operand operand) {
 }
 
 static String print_instruction(Arena *arena, Instruction instruction) {
-    String first_operand_string =
-        operand_to_string(arena, instruction.operands[0]);
-    String second_operand_string =
-        operand_to_string(arena, instruction.operands[1]);
+    String first = operand_to_string(arena, instruction.operands[0]);
+    String second = operand_to_string(arena, instruction.operands[1]);
 
     // Prefix with size of literal if immediate to address
+    String size_prefix = string_lit("");
     if (instruction.operands[1].type == OPERAND_IMMEDIATE &&
         instruction.operands[0].type == OPERAND_EFFECTIVE_ADDRESS) {
-        second_operand_string = string_concat(
-            arena,
-            instruction.is_wide ? string_lit("word ") : string_lit("byte "),
-            second_operand_string);
+        size_prefix =
+            instruction.is_wide ? string_lit("word ") : string_lit("byte ");
     }
 
-    String operation_name = operation_names[instruction.op];
-
-    String result = operation_name;
-    result = string_concat(arena, result, string_lit(" "));
-    result = string_concat(arena, result, first_operand_string);
-    result = string_concat(arena, result, string_lit(", "));
-    result = string_concat(arena, result, second_operand_string);
-    return result;
+    return string_format(arena, "%.*s %.*s, %.*s%.*s\n",
+                         string_fmt(operation_names[instruction.op]),
+                         string_fmt(first), string_fmt(size_prefix),
+                         string_fmt(second));
 }
 
 String decode(Arena *arena, char *file_path, bool *ok) {
     ByteArray bytes = read_entire_file(arena, file_path);
 
+    StringList lines = {0};
+    string_list_append(arena, &lines, string_lit("bits 16\n\n"));
 
-    String result = string_lit("bits 16\n");
     usize offset = 0;
     while (offset < bytes.size) {
         Instruction instruction = decode_instruction(bytes, offset);
@@ -295,15 +259,15 @@ String decode(Arena *arena, char *file_path, bool *ok) {
         if (instruction.op == OPERATION_NONE) {
             whereami;
             log_error("Invalid instruction at offset %zu\n", offset);
-            log_error("Result so far:\n%.*s", string_fmt(result));
+            log_error("Result so far:\n%.*s",
+                      string_fmt(string_list_join(arena, lines)));
             *ok = false;
-           return (String){};
+            return (String){};
         }
 
-        result = string_concat(arena, result, string_lit("\n"));
-        result = string_concat(arena, result, print_instruction(arena, instruction));
+        string_list_append(arena, &lines, print_instruction(arena, instruction));
         offset += instruction.size;
     }
 
-    return result;
+    return string_list_join(arena, lines);
 }
