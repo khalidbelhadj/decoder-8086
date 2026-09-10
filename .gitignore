@@ -3,3 +3,6 @@ build/*
 a.out
 compile_commands.json
 .cache*
+.DS_Store
+test.log
+test/output/

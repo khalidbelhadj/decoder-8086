@@ -1,10 +1,24 @@
 #include "util.h"
+#include <execinfo.h>
 
 byte byte_array_read(ByteArray array, usize offset) {
     if (offset >= array.size) {
-        log_error("Index %zu out of bounds for array of size %zu\n", offset,
+        log_error("Index %zu out of bounds for array of size %zu", offset,
                   array.size);
+        whereami;
         exit(EXIT_FAILURE);
+    }
+
+    return array.data[offset];
+}
+
+byte byte_array_read_safe(ByteArray array, usize offset, bool *ok) {
+    if (offset >= array.size) {
+        log_error("Index %zu out of bounds for array of size %zu", offset,
+                  array.size);
+        whereami;
+        *ok = false;
+        return 0;
     }
 
     return array.data[offset];

@@ -4,27 +4,34 @@
 #include "base.h"
 #include "strings.h"
 
+#define USAGES                  \
+    USAGE(BITS_LITERAL)         \
+    USAGE(BITS_MOD)             \
+    USAGE(BITS_REG)             \
+    USAGE(BITS_RM)              \
+    USAGE(BITS_SR)              \
+    USAGE(BITS_DISP)            \
+    USAGE(BITS_DATA)            \
+    USAGE(BITS_HAS_DISP)        \
+    USAGE(BITS_DISP_ALWAYS_W)   \
+    USAGE(BITS_HAS_DATA)        \
+    USAGE(BITS_W_MAKES_DATA_W)  \
+    USAGE(BITS_RM_REG_ALWAYS_W) \
+    USAGE(BITS_REL_JMP_DISP)    \
+    USAGE(BITS_D)               \
+    USAGE(BITS_S)               \
+    USAGE(BITS_W)               \
+    USAGE(BITS_V)               \
+    USAGE(BITS_Z)               \
+    USAGE(BITS_COUNT)
+
 typedef enum : u8 {
-    BITS_LITERAL,
-    BITS_MOD,
-    BITS_REG,
-    BITS_RM,
-    BITS_SR,
-    BITS_DISP,
-    BITS_DATA,
-    BITS_HAS_DISP,
-    BITS_DISP_ALWAYS_W,
-    BITS_HAS_DATA,
-    BITS_W_MAKES_DATA_W,
-    BITS_RM_REG_ALWAYS_W,
-    BITS_REL_JMP_DISP,
-    BITS_D,
-    BITS_S,
-    BITS_W,
-    BITS_V,
-    BITS_Z,
-    BITS_COUNT,
+#define USAGE(name) name,
+    USAGES
+#undef USAGE
 } Usage;
+
+extern const String usage_names[BITS_COUNT + 1];
 
 typedef struct {
     Usage usage;
@@ -97,7 +104,10 @@ extern const String register_names[1 << 4];
     INSTALT(MOV, {B(1010000), W, ADDR, IMP_REG(0), IMP_MOD(0), IMP_D(1),      \
                   IMP_RM(0b110)})                                             \
     INSTALT(MOV, {B(1010001), W, ADDR, IMP_REG(0), IMP_MOD(0), IMP_D(0),      \
-                  IMP_RM(0b110)})
+                  IMP_RM(0b110)})                                             \
+                                                                              \
+    INST(ADD, {B(000000), D, W, MOD, REG, RM})                                \
+    INSTALT(ADD, {B(1000001), W, MOD, B(000), RM, DATA, DATA_IF_W, IMP_D(0)})
 
 typedef enum : u8 {
     OPERATION_NONE,
@@ -121,6 +131,7 @@ extern const String operation_names[OPERATION_COUNT];
 extern const InstructionFormat formats[];
 extern const usize formats_len;
 
+// Bit pattern of rm
 typedef struct {
     enum {
         EA_BX_SI = 0b000,
@@ -131,7 +142,7 @@ typedef struct {
         EA_DI = 0b101,
         EA_BP = 0b110,
         EA_BX = 0b111,
-        EA_DIRECT_ADDRESS = 0b1111
+        EA_DIRECT_ADDRESS = 0b1000
     } sum;
     i16 disp;
     bool is_wide;

@@ -1,6 +1,5 @@
 #include "strings.h"
-#include <string.h>
-#include "arena.h"
+#include "util.h"
 
 void string_list_append(Arena *arena, StringList *sl, String s) {
     if (s.length == 0) return;
@@ -107,4 +106,9 @@ u8 string_at(String s, usize index) {
     }
 #endif
     return s.str[index];
+}
+
+
+void string_dump_to_file(String s, FILE *file) {
+    fwrite(s.str, sizeof(char), s.length, file);
 }

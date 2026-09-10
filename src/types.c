@@ -1,5 +1,11 @@
 #include "types.h"
 
+const String usage_names[BITS_COUNT + 1] = {
+#define USAGE(name) [name] = string_lit(#name),
+    USAGES
+#undef USAGE
+};
+
 const String register_names[1 << 4] = {
 #define REGISTER(r, rname, value) [value] = string_lit(rname),
     REGISTERS

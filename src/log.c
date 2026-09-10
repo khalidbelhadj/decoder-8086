@@ -24,7 +24,7 @@ void vlog_message(LogLevel level, const char *format, va_list args) {
 
     switch (level) {
         case LOG_DEBUG:
-            fprintf(stdout, "[debug] %s\n", data);
+            fprintf(stdout, ANSI_COLOR_GREY "[debug] %s\n" ANSI_COLOR_RESET, data);
             break;
         case LOG_INFO:
             fprintf(stdout, "[info] %s\n", data);
